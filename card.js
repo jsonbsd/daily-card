@@ -17,14 +17,13 @@ K.innerHTML=`<div class="x"><p class="dy ${dc(T,D.holiday)}">${T.getUTCMonth()+1
 Q.map(s=>{const l=s.rows.filter(N=>!N.cut&&!off(N)),R=y=>y.map(N=>row(N,0,N==c)).join('');return (s==MS&&V?Object.keys(GN).map(g=>{const y=l.filter(N=>N.c==g);return y[0]?h(`${q(s.h)} ${GN[g]}`,y.length+(s.today?'개 남음':'개'))+R(y):''}).join(''):l[0]||s.foot?h(q(s.h),s.today&&td[0]?`${td.length-lf.length}/${td.length} 완료`:'')+R(l):'')+(s.foot?`<p class="w">${q(s.foot)}</p>`:'')}).join('')+
 (dn[0]?h('완료됨',[dn.length-z&&dn.length-z+'개',z&&`삭제 ${z}개`].filter(Boolean).join(', ')+' '+ic(F?'chevron-up':'chevron-down'),1)+(F?`<div class="two dn">${dn.map(N=>row(N)).join('')}</div>`:''):'')+
 (D.week?.[0]?h('이번 주 약속')+`<div class="two">${D.week.map(N=>row(N,1)).join('')}</div>`:'')+
-(D.goal?h(q(D.goal.name),`${md(dt(D.goal.due))} 마감, ${Math.round((dt(D.goal.due)-T)/864e5)}일 남음`)+`<div class="pg">${D.goal.steps.map((s,j)=>`<div class="${s[1]}" data-i="g${j}">${q(s[0])}</div>`).join('')}</div>`:'')+(n?`<div class="nt x"><b>업데이트를 누르면 한꺼번에 전해져요</b>${up}</div>`:'');if(P){const t=K.querySelector(`.r [data-i="${P}"]`);t&&RS[P]!=O?show(t):P=null}};
+(D.goal?h(q(D.goal.name),`${md(dt(D.goal.due))} 마감, ${Math.round((dt(D.goal.due)-T)/864e5)}일 남음`)+`<div class="pg">${D.goal.steps.map((s,j)=>`<div class="${s[1]}" data-i="g${j}">${q(s[0])}</div>`).join('')}</div>`:'')+(n?`<div class="nt x"><b>업데이트를 누르면 한꺼번에 전해져요</b>${up}</div>`:'');if(P){const t=K.querySelector(P);t&&get(t.dataset.i)!=O?show(t):P=null}};
 const get=i=>i=='w'?D.weather:i[0]=='n'?D.notice[i.slice(1)]:i[0]=='g'?(s=>({why:s[0],pop:s.slice(1)}))(D.goal.steps[i.slice(1)][2]):RS[i],hide=()=>document.getElementById('pp')?.remove(),flip=(o,k,v)=>k in o?delete o[k]:o[k]=v;
-let C;K.onmouseover=e=>{if(P)return;const t=e.target.closest('[data-i]')||e.target.closest('.r')?.querySelector('[data-i]');if(t&&t==C&&document.getElementById('pp'))return;C=t;hide();if(t&&matchMedia('(hover:hover)').matches)show(t)};
-const show=t=>{const N=get(t.dataset.i);if(N==O)return;const p=document.createElement('div');p.id='pp';p.className=P?'pin':'';p.innerHTML=(t.matches('.bl')?q(N.t)+'<br>':'')+info(N)+(P?'<button data-x>닫기</button>':'');K.append(p);const a=t.getBoundingClientRect(),k=K.getBoundingClientRect(),y=a.bottom-k.top+6,H=p.offsetHeight;p.style.left=Math.max(12,Math.min(a.left-k.left+30,k.width-p.offsetWidth-12))+'px';p.style.top=(y+H>k.height?a.top-k.top-H-6:y)+'px'};K.onmouseleave=()=>P||hide();
+const show=t=>{const N=get(t.dataset.i);if(N==O)return;const p=document.createElement('div');p.id='pp';p.innerHTML=`<span data-x role="button" tabindex="0" aria-label="닫기">${ic('x')}</span>`+(t.matches('.bl')?`<p>${q(N.t)}</p>`:'')+info(N);K.append(p);const a=t.getBoundingClientRect(),k=K.getBoundingClientRect(),y=a.bottom-k.top+6,H=p.offsetHeight;p.style.left=Math.max(12,Math.min(a.left-k.left+30,k.width-p.offsetWidth-12))+'px';p.style.top=(y+H>k.height?a.top-k.top-H-6:y)+'px'};
 K.oninput=e=>{const v=e.target.value.trim();v?S.m[nm(O)]=v:delete S.m[nm(O)]};
-K.onclick=e=>{const y=e.target;if(y.closest('#pp')){if(y.closest('[data-x]')){P=C=null;hide()}return}
-if(y.matches('.t .ti-info-circle')){const i=y.closest('[data-i]').dataset.i;P=P==i?null:i;C=null;if(O==RS[i])O=null;return draw()}
-const t=y.closest('[data-a],[data-j],[data-q],[data-d],[data-k],[data-u],[data-v],[data-f],[data-i]');if(!t)return;P||hide();const d=t.dataset;
+K.onclick=e=>{const y=e.target,g=y.closest('[data-i]');if(y.closest('#pp')){if(y.closest('[data-x]')){P=null;hide()}return}
+if(g&&(y.matches('.t .ti-info-circle')||g.matches('.wx,.bl,.pg div'))){const i=g.dataset.i,s=`${g.matches('.g')?'.g':g.matches('.bl')?'.bl':''}[data-i="${i}"]`;P=P==s?null:s;if(O==get(i))O=null;return draw()}
+const t=y.closest('[data-a],[data-j],[data-q],[data-d],[data-k],[data-u],[data-v],[data-f],[data-i]');if(!t)return;const d=t.dataset;
 if(d.a){const N=RS[t.closest('.r').dataset.r],a=d.a=='되돌리기'||d.a==st(N)?'':d.a,b=base(N);a==b?delete S.r[nm(N)]:S.r[nm(N)]=a||b+' 취소'}
 else if(d.j){const x=O.parts[d.j];flip(S.p,nm(O)+' > '+x[0],x[1]?0:1)}
 else if(d.q)flip(S.a,nm(O)+' > '+O.ask[d.q],1);
@@ -33,9 +32,8 @@ else if('k'in d)O=null;
 else if('u'in d){if(ok)return;ok=1;sendPrompt(['업데이트',...lines()].join('\n'));RS.forEach(N=>{const s=st(N);N.parts?.forEach(x=>x[1]=s=='완료'?1:pv(N,x));N.done=s=='완료';if(s=='삭제')N.cut=1});S=E0();O=null;setTimeout(()=>{ok=0;draw()},2e4)}
 else if(d.v)V=+d.v;
 else if('f'in d)F=!F;
-else if(/^[wg]/.test(d.i))return;
 else{const N=get(d.i);O=O==N?null:N}
 draw()};
-K.onkeydown=e=>{if(e.key=='Escape'&&P){P=C=null;hide()}if(e.key=='Enter'&&!e.isComposing){if(e.target.matches('input')){O=null;draw()}else if(!e.target.matches('button'))e.target.click()}};
+K.onkeydown=e=>{if(e.key=='Escape'&&P){P=null;hide()}if(e.key=='Enter'&&!e.isComposing){if(e.target.matches('input')){O=null;draw()}else if(!e.target.matches('button'))e.target.click()}};
 draw();setInterval(()=>O||document.getElementById('pp')||draw(),6e4);
 })();
