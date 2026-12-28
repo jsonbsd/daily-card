@@ -1,7 +1,7 @@
 (()=>{const D=window.D;
 const K=document.getElementById('k'),q=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),ic=n=>`<i class="ti ti-${n}"></i>`,dt=s=>new Date(s+'T00:00Z'),T=dt(D.today),W='일월화수목금토',mn=s=>{const[a,b]=s.split(':');return a*60+ +b},hm=m=>(m/60|0)+':'+String(m%60).padStart(2,'0'),md=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()} (${W[d.getUTCDay()]})`,dc=(d,h)=>h||!d.getUTCDay()?'hol':d.getUTCDay()==6?'sat':'';
 const GN={re:'연구',of:'업무',pr:'개인'},Q=D.sections,MS=Q.find(s=>s.main)||Q.find(s=>s.today),RS=[...Q.flatMap(s=>s.rows),...(D.week||[])],B=D.bar,A=mn(B.from),Z=mn(B.to),X=m=>100*(m-A)/(Z-A),KEY='dc'+D.id,E0=()=>({r:{},p:{},m:{},a:{},g:{}});
-let S=E0(),V=1,F=0,O=null,ok=0;try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+let S=E0(),V=1,F=0,O=null,P=null,ok=0;try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
 const nm=N=>N.src?`${N.t} (${N.src})`:N.t,pv=(N,x)=>S.p[nm(N)+' > '+x[0]]??x[1],base=N=>(N.parts?N.parts.every(x=>pv(N,x)):N.done)?'완료':'',st=N=>{const v=S.r[nm(N)];return v==null?base(N):v.includes('취소')?'':v},off=N=>/완료|삭제/.test(st(N));
 const li=(g,l)=>l?.length?`<${g}>${l.map(x=>`<li>${q(x)}</li>`).join('')}</${g}>`:'',info=N=>`<b>${q(N.why)}</b>${N.parts?`<div class="ck">${N.parts.map((x,j)=>`<span data-j="${j}">${ic(pv(N,x)?'circle-check':'circle')}${q(x[0])}</span>`).join('')}</div>`:''}${li('ol',N.steps)}${li('ul',N.pop)}`;
 const wt=r=>(r.on?`<span class="${dc(dt(r.on),r.holiday)}">${md(dt(r.on))}</span> `:'')+(r.at?hm(mn(r.at))+(r.min?'~'+hm(mn(r.at)+r.min):''):q(r.note)),bt=(a,i,on)=>`<span class="b${on?' on':''}" role="button" tabindex="0" data-a="${a}" aria-label="${a}">${ic(i)}</span>`;
@@ -15,13 +15,16 @@ K.innerHTML=`<div class="x"><p class="dy ${dc(T,D.holiday)}">${T.getUTCMonth()+1
 <div class="x"><p class="hl">${as?q(D.brief.h):lf[0]?`이제 ${lf.length}개 남았어요`:'오늘 할 일을 다 마치셨어요'}</p><div class="sg"><span data-v="0"${V?'':' class="on"'}>시간별</span><span data-v="1"${V?' class="on"':''}>주제별</span></div>${up}</div><p class="w">${as?q(D.brief.s):lf[0]?`다음: ${q(lf[0].t)}, ${wt(lf[0])}`:'남은 시간은 편히 쉬세요.'}</p>
 <div class="tb">${(B.free||[]).map(f=>`<div style="left:${X(mn(f[0]))}%;width:${X(mn(f[1]))-X(mn(f[0]))}%">${q(f[2])}</div>`).join('')}${MS.rows.filter(N=>N.at&&!N.cut&&st(N)!='삭제').map(N=>`<div class="bl ${N.c}${off(N)?' fin':''}" data-i="${RS.indexOf(N)}" style="left:${X(mn(N.at))}%;width:${100*(N.min||30)/(Z-A)}%">${N.min>=30?ic(N.ic):''}</div>`).join('')}${am&&now.toISOString().slice(0,10)==D.today&&m>=A&&m<=Z?`<div class="nw" style="left:${X(m)}%"></div>`:''}</div><div class="tk">${B.ticks.map(t=>`<span style="left:${X(t*60)}%">${t}:00</span>`).join('')}</div>`+
 Q.map(s=>{const l=s.rows.filter(N=>!N.cut&&!off(N)),R=y=>y.map(N=>row(N,0,N==c)).join('');return (s==MS&&V?Object.keys(GN).map(g=>{const y=l.filter(N=>N.c==g);return y[0]?h(`${q(s.h)} ${GN[g]}`,y.length+(s.today?'개 남음':'개'))+R(y):''}).join(''):l[0]||s.foot?h(q(s.h),s.today&&td[0]?`${td.length-lf.length}/${td.length} 완료`:'')+R(l):'')+(s.foot?`<p class="w">${q(s.foot)}</p>`:'')}).join('')+
-(dn[0]?h('완료됨',[dn.length-z&&dn.length-z+'개',z&&`삭제 ${z}개`].filter(Boolean).join(', ')+' '+ic(F?'chevron-up':'chevron-down'),1)+(F?`<div class="two dn">${dn.map(N=>`<div>${row(N)}</div>`).join('')}</div>`:''):'')+
+(dn[0]?h('완료됨',[dn.length-z&&dn.length-z+'개',z&&`삭제 ${z}개`].filter(Boolean).join(', ')+' '+ic(F?'chevron-up':'chevron-down'),1)+(F?`<div class="two dn">${dn.map(N=>row(N)).join('')}</div>`:''):'')+
 (D.week?.[0]?h('이번 주 약속')+`<div class="two">${D.week.map(N=>row(N,1)).join('')}</div>`:'')+
-(D.goal?h(q(D.goal.name),`${md(dt(D.goal.due))} 마감, ${Math.round((dt(D.goal.due)-T)/864e5)}일 남음`)+`<div class="pg">${D.goal.steps.map((s,j)=>`<div class="${s[1]}" data-i="g${j}">${q(s[0])}</div>`).join('')}</div>`:'')+(n?`<div class="nt x"><b>업데이트를 누르면 한꺼번에 전해져요</b>${up}</div>`:'')};
+(D.goal?h(q(D.goal.name),`${md(dt(D.goal.due))} 마감, ${Math.round((dt(D.goal.due)-T)/864e5)}일 남음`)+`<div class="pg">${D.goal.steps.map((s,j)=>`<div class="${s[1]}" data-i="g${j}">${q(s[0])}</div>`).join('')}</div>`:'')+(n?`<div class="nt x"><b>업데이트를 누르면 한꺼번에 전해져요</b>${up}</div>`:'');if(P){const t=K.querySelector(`.r [data-i="${P}"]`);t&&RS[P]!=O?show(t):P=null}};
 const get=i=>i=='w'?D.weather:i[0]=='n'?D.notice[i.slice(1)]:i[0]=='g'?(s=>({why:s[0],pop:s.slice(1)}))(D.goal.steps[i.slice(1)][2]):RS[i],hide=()=>document.getElementById('pp')?.remove(),flip=(o,k,v)=>k in o?delete o[k]:o[k]=v;
-K.onmouseover=e=>{const t=e.target.closest('[data-i]');hide();if(!t||!matchMedia('(hover:hover)').matches)return;const N=get(t.dataset.i);if(N==O)return;const p=document.createElement('div');p.id='pp';p.innerHTML=(t.matches('.bl')?q(N.t)+'<br>':'')+info(N);K.append(p);const a=t.getBoundingClientRect(),k=K.getBoundingClientRect(),y=a.bottom-k.top+6,H=p.offsetHeight;p.style.left=Math.max(12,Math.min(a.left-k.left+30,k.width-p.offsetWidth-12))+'px';p.style.top=(y+H>k.height?a.top-k.top-H-6:y)+'px'};K.onmouseleave=hide;
+let C;K.onmouseover=e=>{if(P)return;const t=e.target.closest('[data-i]')||e.target.closest('.r')?.querySelector('[data-i]');if(t&&t==C&&document.getElementById('pp'))return;C=t;hide();if(t&&matchMedia('(hover:hover)').matches)show(t)};
+const show=t=>{const N=get(t.dataset.i);if(N==O)return;const p=document.createElement('div');p.id='pp';p.className=P?'pin':'';p.innerHTML=(t.matches('.bl')?q(N.t)+'<br>':'')+info(N)+(P?'<button data-x>닫기</button>':'');K.append(p);const a=t.getBoundingClientRect(),k=K.getBoundingClientRect(),y=a.bottom-k.top+6,H=p.offsetHeight;p.style.left=Math.max(12,Math.min(a.left-k.left+30,k.width-p.offsetWidth-12))+'px';p.style.top=(y+H>k.height?a.top-k.top-H-6:y)+'px'};K.onmouseleave=()=>P||hide();
 K.oninput=e=>{const v=e.target.value.trim();v?S.m[nm(O)]=v:delete S.m[nm(O)]};
-K.onclick=e=>{const t=e.target.closest('[data-a],[data-j],[data-q],[data-d],[data-k],[data-u],[data-v],[data-f],[data-i]');if(!t)return;hide();const d=t.dataset;
+K.onclick=e=>{const y=e.target;if(y.closest('#pp')){if(y.closest('[data-x]')){P=C=null;hide()}return}
+if(y.matches('.t .ti-info-circle')){const i=y.closest('[data-i]').dataset.i;P=P==i?null:i;C=null;if(O==RS[i])O=null;return draw()}
+const t=y.closest('[data-a],[data-j],[data-q],[data-d],[data-k],[data-u],[data-v],[data-f],[data-i]');if(!t)return;P||hide();const d=t.dataset;
 if(d.a){const N=RS[t.closest('.r').dataset.r],a=d.a=='되돌리기'||d.a==st(N)?'':d.a,b=base(N);a==b?delete S.r[nm(N)]:S.r[nm(N)]=a||b+' 취소'}
 else if(d.j){const x=O.parts[d.j];flip(S.p,nm(O)+' > '+x[0],x[1]?0:1)}
 else if(d.q)flip(S.a,nm(O)+' > '+O.ask[d.q],1);
@@ -33,6 +36,6 @@ else if('f'in d)F=!F;
 else if(/^[wg]/.test(d.i))return;
 else{const N=get(d.i);O=O==N?null:N}
 draw()};
-K.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){if(e.target.matches('input')){O=null;draw()}else if(!e.target.matches('button'))e.target.click()}};
+K.onkeydown=e=>{if(e.key=='Escape'&&P){P=C=null;hide()}if(e.key=='Enter'&&!e.isComposing){if(e.target.matches('input')){O=null;draw()}else if(!e.target.matches('button'))e.target.click()}};
 draw();setInterval(()=>O||document.getElementById('pp')||draw(),6e4);
 })();
