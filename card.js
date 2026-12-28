@@ -21,7 +21,8 @@ Q.map(s=>{const l=s.rows.filter(N=>!N.cut&&!off(N)),R=y=>y.map(N=>row(N,0,N==c))
 const get=i=>i=='w'?D.weather:i[0]=='n'?D.notice[i.slice(1)]:i[0]=='g'?(s=>({why:s[0],pop:s.slice(1)}))(D.goal.steps[i.slice(1)][2]):RS[i],hide=()=>document.getElementById('pp')?.remove(),flip=(o,k,v)=>k in o?delete o[k]:o[k]=v;
 const show=t=>{const N=get(t.dataset.i);if(N==O)return;const p=document.createElement('div');p.id='pp';p.innerHTML=`<span data-x role="button" tabindex="0" aria-label="닫기">${ic('x')}</span>`+(t.matches('.bl')?`<p>${q(N.t)}</p>`:'')+info(N);K.append(p);const a=t.getBoundingClientRect(),k=K.getBoundingClientRect(),y=a.bottom-k.top+6,H=p.offsetHeight;p.style.left=Math.max(12,Math.min(a.left-k.left+30,k.width-p.offsetWidth-12))+'px';p.style.top=(y+H>k.height?a.top-k.top-H-6:y)+'px'};
 K.oninput=e=>{const v=e.target.value.trim();v?S.m[nm(O)]=v:delete S.m[nm(O)]};
-K.onclick=e=>{const y=e.target,g=y.closest('[data-i]');if(y.closest('#pp')){if(y.closest('[data-x]')){P=null;hide()}return}
+let M=[0,0];const sel=()=>String(getSelection());K.onmousedown=e=>{M=[e.clientX,e.clientY]};
+K.onclick=e=>{if(Math.hypot(e.clientX-M[0],e.clientY-M[1])>4&&sel())return;const y=e.target,g=y.closest('[data-i]');if(y.closest('#pp')){if(y.closest('[data-x]')){P=null;hide()}return}
 if(g&&(y.matches('.t .ti-info-circle')||g.matches('.wx,.bl,.pg div'))){const i=g.dataset.i,s=`${g.matches('.g')?'.g':g.matches('.bl')?'.bl':''}[data-i="${i}"]`;P=P==s?null:s;if(O==get(i))O=null;return draw()}
 const t=y.closest('[data-a],[data-j],[data-q],[data-d],[data-k],[data-u],[data-v],[data-f],[data-i]');if(!t)return;const d=t.dataset;
 if(d.a){const N=RS[t.closest('.r').dataset.r],a=d.a=='되돌리기'||d.a==st(N)?'':d.a,b=base(N);a==b?delete S.r[nm(N)]:S.r[nm(N)]=a||b+' 취소'}
@@ -35,5 +36,5 @@ else if('f'in d)F=!F;
 else{const N=get(d.i);O=O==N?null:N}
 draw()};
 K.onkeydown=e=>{if(e.key=='Escape'&&P){P=null;hide()}if(e.key=='Enter'&&!e.isComposing){if(e.target.matches('input')){O=null;draw()}else if(!e.target.matches('button'))e.target.click()}};
-draw();setInterval(()=>O||document.getElementById('pp')||draw(),6e4);
+draw();setInterval(()=>O||sel()||document.getElementById('pp')||draw(),6e4);
 })();

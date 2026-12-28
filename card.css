@@ -1,6 +1,6 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 #k{--v:var(--text-tint-violet);--l:var(--bg-tint-violet);--n:var(--bg-neutral);--s:var(--surface-2);--m:var(--text-secondary);position:relative;padding:22px 34px;border:.5px solid var(--border);border-radius:24px;background:var(--s);font:16px/1.5 "Pretendard Variable",Pretendard,var(--font-sans);color:var(--text-primary);letter-spacing:-.01em;word-break:keep-all;font-variant-numeric:tabular-nums}
-#k,#k *{box-sizing:border-box}#k p{margin:0}
+#k,#k *{box-sizing:border-box}#k p{margin:0}#k{user-select:text;-webkit-user-select:text}#k button,.sg,.b,.ti{user-select:none;-webkit-user-select:none}
 .re{--b:var(--l);--c:var(--v)}.of{--b:var(--bg-tint-blue);--c:var(--text-tint-blue)}.pr{--b:var(--bg-tint-orange);--c:var(--text-tint-orange)}
 .x,.h,.g,.a,.wx,.sg,.nt,.fm,.ck span{display:flex;align-items:center;gap:8px}.x{justify-content:space-between;flex-wrap:wrap}
 .dy{font-size:26px;font-weight:700}.sat{color:var(--text-tint-blue)}.hol{color:var(--text-danger)}
