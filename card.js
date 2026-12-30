@@ -1,8 +1,9 @@
 (()=>{const D=window.D;
 const K=document.getElementById('k'),q=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),ic=n=>`<i class="ti ti-${n}"></i>`,dt=s=>new Date(s+'T00:00Z'),T=dt(D.today),W='일월화수목금토',mn=s=>{const[a,b]=s.split(':');return a*60+ +b},hm=m=>(m/60|0)+':'+String(m%60).padStart(2,'0'),md=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()} (${W[d.getUTCDay()]})`,dc=(d,h)=>h||!d.getUTCDay()?'hol':d.getUTCDay()==6?'sat':'';
 const GN={re:'연구',of:'업무',pr:'개인'},Q=D.sections,MS=Q.find(s=>s.main)||Q.find(s=>s.today),RS=[...Q.flatMap(s=>s.rows),...(D.week||[])],B=D.bar,A=mn(B.from),Z=mn(B.to),X=m=>100*(m-A)/(Z-A),KEY='dc'+D.id,E0=()=>({r:{},p:{},m:{},a:{},g:{}});
-let S=E0(),V=1,F=0,O=null,P=null,G=null,ok=0;try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+let S=E0(),V=1,F=0,O=null,P=null,G=null,ok=0;let own=0;try{const o=JSON.parse(localStorage.getItem(KEY));if(o){S=o;own=1}}catch(e){}
 const nm=N=>N.src?`${N.t} (${N.src})`:N.t,pv=(N,x)=>S.p[nm(N)+' > '+x[0]]??x[1],base=N=>(N.parts?N.parts.every(x=>pv(N,x)):N.done)?'완료':'',st=N=>{const v=S.r[nm(N)];return v==null?base(N):v.includes('취소')?'':v},off=N=>/완료|삭제/.test(st(N));
+const keep=()=>{try{localStorage.setItem('dcu',JSON.stringify({d:D.today,id:D.id,S}))}catch(e){}};if(!own)try{const u=JSON.parse(localStorage.getItem('dcu'));if(u&&u.d==D.today&&u.id<D.id){const n={...E0(),...u.S},R=k=>RS.find(N=>nm(N)==k),H=k=>{const i=k.lastIndexOf(' > '),N=R(k.slice(0,i));return N&&[N,k.slice(i+3)]};for(const[k,v]of Object.entries(n.r)){const N=R(k);if(N&&v!=base(N)&&!(v.includes('취소')&&!base(N)))S.r[k]=v}for(const[k,v]of Object.entries(n.p)){const h=H(k),x=h&&h[0].parts?.find(x=>x[0]==h[1]);if(x&&x[1]!=v)S.p[k]=v}for(const[k,v]of Object.entries(n.m))if(R(k))S.m[k]=v;for(const k in n.a){const h=H(k);if(h&&h[0].ask?.includes(h[1]))S.a[k]=1}for(const k in n.g)if(D.notice?.some(N=>N.t==k))S.g[k]=1}}catch(e){}
 const li=(g,l)=>l?.length?`<${g}>${l.map(x=>`<li>${q(x)}</li>`).join('')}</${g}>`:'',info=N=>`<b>${q(N.why)}</b>${N.parts?`<div class="ck">${N.parts.map((x,j)=>`<span data-j="${j}">${ic(pv(N,x)?'circle-check':'circle')}${q(x[0])}</span>`).join('')}</div>`:''}${li('ol',N.steps)}${li('ul',N.pop)}`;
 const wt=r=>(r.on?`<span class="${dc(dt(r.on),r.holiday)}">${md(dt(r.on))}</span> `:'')+(r.at?hm(mn(r.at))+(r.min?'~'+hm(mn(r.at)+r.min):''):q(r.note)),bt=(a,i,on)=>`<span class="b${on?' on':''}" role="button" tabindex="0" data-a="${a}" aria-label="${a}">${ic(i)}</span>`,mi=(a,i,on)=>`<span class="mi${on?' on':''}" role="button" tabindex="0" data-a="${a}">${ic(i)}${a}</span>`;
 const pan=(N,n)=>`<div class="ne"><span class="cl" data-k role="button" tabindex="0" aria-label="닫기">${ic('x')}</span>${info(N)}<div class="fm"><input maxlength="500" value="${q(S.m[nm(N)])}" placeholder="${q(N.ph||'Claude에게 남길 메모')}"><button data-k class="has">메모 남기기</button>${(N.ask||[]).map((a,j)=>`<button data-q="${j}"${S.a[nm(N)+' > '+a]?' class="has"':''}>${ic('wand')}${q(a)}</button>`).join('')}${n?`<button data-d>${S.g[N.t]?'되돌리기':'알림 삭제'}</button>`:''}</div></div>`;
@@ -20,7 +21,7 @@ Q.map((s,i)=>{const l=s.rows.filter(N=>!N.cut&&!off(N)),R=(y,w)=>y.map(N=>row(N,
 (D.goal?h(q(D.goal.name),`${md(dt(D.goal.due))} 마감, ${Math.round((dt(D.goal.due)-T)/864e5)}일 남음`)+`<div class="pg">${D.goal.steps.map((s,j)=>`<div class="${s[1]}" data-i="g${j}">${q(s[0])}</div>`).join('')}</div>`:'')+(n?`<div class="nt x"><b>업데이트를 누르면 한꺼번에 전해져요</b>${up}</div>`:'');if(P){const t=K.querySelector(P);t?show(t):P=null}};
 const get=i=>i=='w'?D.weather:i[0]=='n'?D.notice[i.slice(1)]:i[0]=='g'?(s=>({why:s[0],pop:s.slice(1)}))(D.goal.steps[i.slice(1)][2]):RS[i],hide=()=>document.getElementById('pp')?.remove(),flip=(o,k,v)=>k in o?delete o[k]:o[k]=v;
 const show=t=>{const N=get(t.dataset.i);const p=document.createElement('div');p.id='pp';p.innerHTML=`<span class="cl" data-x role="button" tabindex="0" aria-label="닫기">${ic('x')}</span>`+(t.matches('.bl')?`<b>${q(N.t)}</b><p>${wt(N)}</p>`:'')+(t.matches('.g,.bl')?(N.key||[]).map(x=>`<p>${q(x)}</p>`).join(''):info(N));K.append(p);const a=t.getBoundingClientRect(),k=K.getBoundingClientRect(),y=a.bottom-k.top+6,H=p.offsetHeight;p.style.left=Math.max(12,Math.min(a.left-k.left+30,k.width-p.offsetWidth-12))+'px';p.style.top=(y+H>k.height?a.top-k.top-H-6:y)+'px'};
-K.oninput=e=>{const v=e.target.value.trim();v?S.m[nm(O)]=v:delete S.m[nm(O)]};
+K.oninput=e=>{const v=e.target.value.trim();v?S.m[nm(O)]=v:delete S.m[nm(O)];keep()};
 let M=[0,0];const sel=()=>String(getSelection());K.onmousedown=e=>{M=[e.clientX,e.clientY]};
 K.onclick=e=>{if(Math.hypot(e.clientX-M[0],e.clientY-M[1])>4&&sel())return;const y=e.target,g=y.closest('[data-i]');if(y.closest('#pp')){if(y.closest('[data-x]')){P=null;hide()}return}
 if(g&&(y.matches('.t .ti-info-circle')||g.matches('.wx,.bl,.pg div'))){const i=g.dataset.i,s=`${g.matches('.g')?'.g':g.matches('.bl')?'.bl':''}[data-i="${i}"]`;P=P==s?null:s;return draw()}
@@ -35,7 +36,7 @@ else if('u'in d){if(ok)return;ok=1;sendPrompt(['업데이트',...lines()].join('
 else if(d.v)V=+d.v;
 else if('f'in d)F=!F;
 else{const N=get(d.i);O=O==N?null:N;P=null}
-draw()};
+if(d.a||d.j||d.q||'d'in d||'u'in d)keep();draw()};
 K.onkeydown=e=>{if(e.key=='Escape'&&(P||G)){P=G=null;hide();draw()}if(e.key=='Enter'&&!e.isComposing){if(e.target.matches('input')){O=null;draw()}else if(!e.target.matches('button'))e.target.click()}};
 draw();setInterval(()=>O||G||sel()||document.getElementById('pp')||draw(),6e4);
 })();
