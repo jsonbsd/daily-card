@@ -32,11 +32,12 @@ else if(d.j){const x=O.parts[d.j];flip(S.p,nm(O)+' > '+x[0],x[1]?0:1)}
 else if(d.q)flip(S.a,nm(O)+' > '+O.ask[d.q],1);
 else if('d'in d){flip(S.g,O.t,1);O=null}
 else if('k'in d)O=null;
-else if('u'in d){if(ok)return;ok=1;sendPrompt(['업데이트',...lines()].join('\n'));RS.forEach(N=>{const s=st(N);N.parts?.forEach(x=>x[1]=s=='완료'?1:pv(N,x));N.done=s=='완료';if(s=='삭제')N.cut=1});S=E0();O=null;setTimeout(()=>{ok=0;draw()},2e4)}
+else if('u'in d){if(ok)return;ok=1;sendPrompt(['업데이트',...lines(),'카드: '+D.id].join('\n'));RS.forEach(N=>{const s=st(N);N.parts?.forEach(x=>x[1]=s=='완료'?1:pv(N,x));N.done=s=='완료';if(s=='삭제')N.cut=1});S=E0();O=null;setTimeout(()=>{ok=0;draw()},2e4)}
 else if(d.v)V=+d.v;
 else if('f'in d)F=!F;
 else{const N=get(d.i);O=O==N?null:N;P=null}
 draw()};
 K.onkeydown=e=>{if(e.key=='Escape'&&(P||G)){P=G=null;hide();draw()}if(e.key=='Enter'&&!e.isComposing&&!e.target.matches('textarea')){if(e.target.matches('input')){O=null;draw()}else if(!e.target.matches('button'))e.target.click()}};
-draw();setInterval(()=>O||G||sel()||document.getElementById('pp')||document.activeElement?.matches('#k textarea')||draw(),6e4);
+const auto=()=>{const t=new Date(Date.now()+324e5),m=t.getUTCMinutes();if(ok||m<50||m>54||t.toISOString().slice(0,10)!=D.today)return;const ty=document.activeElement?.matches('#k input,#k textarea');if(ty&&m<54)return;const l=lines().filter(x=>!(ty&&/^(현황판 )?메모:/.test(x))),z=l.join('\n');if(!z||z==S.z)return;S.z=z;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sendPrompt(['업데이트 (자동)',z,'카드: '+D.id].join('\n'))};
+draw();setInterval(auto,2e4);setInterval(()=>O||G||sel()||document.getElementById('pp')||document.activeElement?.matches('#k textarea')||draw(),6e4);
 })();
